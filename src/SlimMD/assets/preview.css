@@ -205,10 +205,32 @@ body {
   body { background: #ffffff; font-size: 11pt; }
   .markdown-body { max-width: none; padding: 0; }
 
+  /* A trailing margin bigger than the page's remaining space can push an
+     otherwise empty last page out of the printer. */
+  .markdown-body > :last-child { margin-bottom: 0; }
+  .markdown-body pre { white-space: pre-wrap; word-break: break-word; overflow: visible; }
+  .markdown-body pre code { white-space: inherit; }
+
   .markdown-body pre,
   .markdown-body table,
   .markdown-body blockquote,
   .markdown-body figure { break-inside: avoid; }
+
+  /* Diagrams must never be split across pages nor push a blank page out:
+     cap them to the usable page height (A4 minus the 0.6in top/bottom
+     margins) and keep the aspect ratio. */
+  .markdown-body .mermaid-diagram {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin: 0.8em 0;
+    padding: 0;
+  }
+  .markdown-body .mermaid-diagram svg {
+    max-width: 100%;
+    max-height: 9.4in;
+    width: auto;
+    height: auto;
+  }
 
   .markdown-body h1,
   .markdown-body h2,

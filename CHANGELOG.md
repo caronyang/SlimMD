@@ -2,6 +2,23 @@
 
 All notable changes to SlimMD.
 
+## 1.1.1 — 2026-12-08
+
+PDF export no longer produces blank pages.
+
+### PDF export
+- A diagram taller than the printable page is now scaled down to fit one page
+  instead of being pushed onto a new page, which used to leave the previous
+  page completely blank (documents with a large Mermaid flowchart hit this).
+- Diagrams are never split across two pages, a trailing element's bottom
+  margin can no longer push an empty last page out, and very long code lines
+  wrap instead of overflowing the page width.
+
+### Verification
+- New `tools\pdf-test.ps1`: exports a diagram-heavy fixture and renders every
+  page of the resulting PDF (via `tools\pdfcheck`) to assert that none of them
+  is blank — 3 checks.
+
 ## 1.1.0 — 2026-12-08
 
 Mermaid diagrams are now rendered in the preview and in exports.

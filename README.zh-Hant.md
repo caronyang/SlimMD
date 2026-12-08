@@ -66,7 +66,7 @@
 
 ## 安裝
 
-執行 `dist\SlimMD-1.1.0-Setup.exe` — 僅安裝給目前使用者（不需要系統管理員
+執行 `dist\SlimMD-1.1.1-Setup.exe` — 僅安裝給目前使用者（不需要系統管理員
 權限），預設安裝至 `%LOCALAPPDATA%\Programs\SlimMD`。
 
 安裝程式提供選用項目：桌面捷徑、`.md` 檔關聯。
@@ -76,7 +76,7 @@
 ### 靜默安裝
 
 ```
-SlimMD-1.1.0-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+SlimMD-1.1.1-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 ```
 
 ## 從原始碼建置
@@ -104,6 +104,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 | `powershell -File tools\scroll-test.ps1` | 編輯區 ↔ 預覽區捲動同步（雙向）— 4 項檢查 |
 | `powershell -File tools\blocksync-test.ps1` | 區塊式捲動同步：編輯區頂行 ↔ 預覽區頂部區塊對齊 — 7 項檢查 |
 | `powershell -File tools\loading-test.ps1` | 載入狀態（狀態列 + 預覽區，中英各一輪）— 9 項檢查 |
+| `powershell -File tools\pdf-test.ps1` | PDF 匯出分頁：含大圖表的文件不得產生空白頁 — 3 項檢查 |
 | `powershell -File tools\installer-test.ps1` | 正式安裝檔：靜默安裝 → 執行 → 匯出選單 → 解除安裝 — 6 項檢查 |
 
 ## 專案結構

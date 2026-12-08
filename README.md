@@ -81,7 +81,7 @@ instantly, and handles `.md` files with proper encoding (UTF-8 / Big5 / GBK).
 
 ## Install
 
-Run `dist\SlimMD-1.1.0-Setup.exe` — a per-user install (no admin rights
+Run `dist\SlimMD-1.1.1-Setup.exe` — a per-user install (no admin rights
 required), to `%LOCALAPPDATA%\Programs\SlimMD`.
 
 Optional tasks in the installer: desktop shortcut, `.md` file association.
@@ -92,7 +92,7 @@ folder.
 ### Silent install
 
 ```
-SlimMD-1.1.0-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+SlimMD-1.1.1-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 ```
 
 ## Build from source
@@ -120,6 +120,7 @@ Useful flags: `-SkipIcon`, `-SkipTests`, `-SkipInstaller`.
 | `powershell -File tools\scroll-test.ps1` | Editor ↔ preview scroll synchronisation (both directions) — 4 checks |
 | `powershell -File tools\blocksync-test.ps1` | Block-based scroll sync: editor top line ↔ preview top section stay aligned — 7 checks |
 | `powershell -File tools\loading-test.ps1` | Loading state (status bar + preview pane, English and Chinese) — 9 checks |
+| `powershell -File tools\pdf-test.ps1` | PDF export pagination: a diagram-heavy document must not produce blank pages — 3 checks |
 | `powershell -File tools\installer-test.ps1` | Shipped installer: silent install → run → Export menu → uninstall — 6 checks |
 
 ## Project layout

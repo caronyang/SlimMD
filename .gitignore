@@ -38,3 +38,5 @@ desktop.ini
 
 # internal analysis notes - not published
 MR6630-*.md
+testdata/*.pdf
+testdata/pdf_diagram.html
