@@ -48,6 +48,10 @@
   ![關於 SlimMD](art/readme_about_en.png)
 
 - **亮色 / 暗色主題**，跟隨系統設定。
+- **Mermaid 圖表** — ` ```mermaid ` 圍欄區塊會渲染成真正的圖表（循序圖、
+  流程圖、類別圖、狀態圖、甘特圖、圓餅圖等），預覽、PDF 與匯出的 HTML 都會
+  包含渲染結果。渲染器已內建於程式中（可離線使用），且只有文件真的含有圖表
+  時才會載入；若圖表語法有誤，會保留原始程式碼區塊。
 - **Markdown 支援**：標題、段落、強調、連結、圖片、清單（有序／任務清單）、
   引用、圍欄程式碼區塊（含語言標籤）、表格、水平線、行內程式碼、刪除線、
   HTML front-matter 區塊，以及原始 HTML（白名單過濾）。
@@ -62,7 +66,7 @@
 
 ## 安裝
 
-執行 `dist\SlimMD-1.0.3-Setup.exe` — 僅安裝給目前使用者（不需要系統管理員
+執行 `dist\SlimMD-1.1.0-Setup.exe` — 僅安裝給目前使用者（不需要系統管理員
 權限），預設安裝至 `%LOCALAPPDATA%\Programs\SlimMD`。
 
 安裝程式提供選用項目：桌面捷徑、`.md` 檔關聯。
@@ -72,7 +76,7 @@
 ### 靜默安裝
 
 ```
-SlimMD-1.0.3-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+SlimMD-1.1.0-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 ```
 
 ## 從原始碼建置
@@ -95,7 +99,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 |---|---|
 | `node tests\render.test.js` | Markdown 渲染器 — 58 個單元測試 |
 | `powershell -File tools\e2e.ps1` | UI 端對端 — 34 項檢查（瀏覽/分割切換、兩種模式的快捷鍵、文字選取、匯出選單、關於對話框、中英切換、設定持久化） |
-| `powershell -File tools\export-test.ps1` | 匯出流程（選單 → 儲存對話框 → PDF/HTML 落盤）— 17 項檢查 |
+| `powershell -File tools\export-test.ps1` | 匯出流程（選單 → 儲存對話框 → PDF/HTML 落盤，含 Mermaid SVG 驗證）— 21 項檢查 |
 | `powershell -File tools\tabs-test.ps1` | 多檔案頁籤 + 未存檔關閉提醒 + 頁籤 ✕ 關閉鈕 — 15 項檢查 |
 | `powershell -File tools\scroll-test.ps1` | 編輯區 ↔ 預覽區捲動同步（雙向）— 4 項檢查 |
 | `powershell -File tools\blocksync-test.ps1` | 區塊式捲動同步：編輯區頂行 ↔ 預覽區頂部區塊對齊 — 7 項檢查 |

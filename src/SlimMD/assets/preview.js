@@ -695,6 +695,7 @@ if (typeof window !== 'undefined' && window.addEventListener) {
       if (!el) return;
       el.innerHTML = SLIMMD.renderMarkdown(data.markdown || '');
       markLines(el);
+      renderMermaid(el);
       if (data.reset) window.scrollTo(0, 0);
     } catch (err) {
       if (window.chrome && window.chrome.webview) {
@@ -796,7 +797,136 @@ SLIMMD.apply = function (markdown, reset) {
   if (!el) return;
   el.innerHTML = SLIMMD.renderMarkdown(markdown || '');
   markLines(el);
+  renderMermaid(el);
   if (reset) window.scrollTo(0, 0);
+};
+
+// ------------------------------------------------------------ mermaid
+
+var mermaidLoad = null;       // promise for the lazily loaded library
+var mermaidPending = 0;
+var mermaidWaiters = [];
+var mermaidSeq = 0;
+
+function mermaidTheme() {
+  return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+    ? 'dark' : 'default';
+}
+
+function mermaidConfigure(m) {
+  m.initialize({
+    startOnLoad: false,
+    securityLevel: 'strict',
+    theme: mermaidTheme(),
+    fontFamily: 'Segoe UI, system-ui, -apple-system, sans-serif',
+    flowchart: { useMaxWidth: true },
+    sequence: { useMaxWidth: true },
+    gantt: { useMaxWidth: true }
+  });
+}
+
+function loadMermaid() {
+  if (window.mermaid) return Promise.resolve(window.mermaid);
+  if (mermaidLoad) return mermaidLoad;
+  mermaidLoad = new Promise(function (resolve, reject) {
+    var s = document.createElement('script');
+    s.src = 'mermaid.min.js';   // served next to preview.html
+    s.onload = function () {
+      try { mermaidConfigure(window.mermaid); resolve(window.mermaid); }
+      catch (e) { reject(e); }
+    };
+    s.onerror = function () { reject(new Error('mermaid unavailable')); };
+    (document.head || document.body).appendChild(s);
+  });
+  return mermaidLoad;
+}
+
+function mermaidIdle() {
+  return new Promise(function (resolve) {
+    if (mermaidPending === 0) { resolve(); return; }
+    mermaidWaiters.push(resolve);
+  });
+}
+
+function mermaidFinish() {
+  mermaidPending--;
+  if (mermaidPending > 0) return;
+  var waiters = mermaidWaiters;
+  mermaidWaiters = [];
+  for (var i = 0; i < waiters.length; i++) waiters[i]();
+}
+
+/**
+ * Replace ```` ```mermaid ```` code blocks with rendered diagrams. The library
+ * is ~3.5 MB, so it is only fetched when a document actually contains one, and
+ * the original code block is restored if rendering fails.
+ */
+function renderMermaid(root) {
+  var blocks = root.querySelectorAll('pre > code.language-mermaid');
+  if (!blocks.length) return;
+
+  mermaidPending++;
+  loadMermaid().then(function (m) {
+    // mermaid.render() is not safe to run concurrently (it shares temporary
+    // DOM nodes), so render one diagram after another.
+    var chain = Promise.resolve();
+    for (var i = 0; i < blocks.length; i++) {
+      (function (code) {
+        chain = chain.then(function () {
+          var pre = code.parentNode;
+          if (!pre || !pre.parentNode) return 0;   // already replaced
+          var src = code.textContent || '';
+          var host = document.createElement('div');
+          host.className = 'mermaid-diagram';
+          var target = document.createElement('div');
+          target.className = 'mermaid';
+          target.__mmdSrc = src;
+          target.textContent = src;
+          host.appendChild(target);
+          pre.parentNode.replaceChild(host, pre);
+
+          return m.render('mmd' + (++mermaidSeq), src).then(function (res) {
+            target.innerHTML = res.svg;
+            if (res.bindFunctions) res.bindFunctions(target);
+          }).catch(function () {
+            // Rendering failed: keep the original code block visible.
+            if (host.parentNode) host.parentNode.replaceChild(pre, host);
+          });
+        });
+      })(blocks[i]);
+    }
+    return chain;
+  }).catch(function () {
+    /* library missing: the plain code blocks stay as they are */
+  }).then(mermaidFinish);
+}
+
+/** Re-render diagrams after a light/dark switch. */
+function mermaidRetheme() {
+  if (!window.mermaid) return;
+  mermaidConfigure(window.mermaid);
+  var nodes = document.querySelectorAll('.mermaid');
+  for (var i = 0; i < nodes.length; i++) {
+    var n = nodes[i];
+    if (!n.__mmdSrc) continue;
+    n.textContent = n.__mmdSrc;
+    try { window.mermaid.run({ nodes: [n], suppressErrors: true }); } catch (e) { /* keep source */ }
+  }
+}
+
+if (typeof window !== 'undefined' && window.matchMedia) {
+  var scheme = window.matchMedia('(prefers-color-scheme: dark)');
+  var onScheme = function () { mermaidRetheme(); };
+  if (scheme.addEventListener) scheme.addEventListener('change', onScheme);
+  else if (scheme.addListener) scheme.addListener(onScheme);
+}
+
+/** Resolves when every pending diagram has finished (used before exporting). */
+SLIMMD.whenIdle = function () {
+  return Promise.race([
+    mermaidIdle(),
+    new Promise(function (resolve) { window.setTimeout(resolve, 5000); })
+  ]);
 };
 
 /** Source line (0-based) shown at the top of the preview viewport. */

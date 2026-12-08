@@ -61,6 +61,11 @@ instantly, and handles `.md` files with proper encoding (UTF-8 / Big5 / GBK).
   ![About SlimMD](art/readme_about_en.png)
 
 - **Light & dark themes** that follow the system setting.
+- **Mermaid diagrams** — ` ```mermaid ` fenced blocks are rendered as real
+  diagrams (sequence, flowchart, class, state, Gantt, pie and more) in the
+  preview, the PDF and the exported HTML. The renderer is bundled with the app
+  (works offline) and is only loaded when a document actually contains one;
+  if a diagram fails to parse, the original code block stays visible.
 - **Markdown support**: headings, paragraphs, emphasis, links, images, lists
   (ordered / task lists), blockquotes, fenced code blocks (with language
   label), tables, horizontal rules, inline code, strikethrough, HTML
@@ -76,7 +81,7 @@ instantly, and handles `.md` files with proper encoding (UTF-8 / Big5 / GBK).
 
 ## Install
 
-Run `dist\SlimMD-1.0.3-Setup.exe` — a per-user install (no admin rights
+Run `dist\SlimMD-1.1.0-Setup.exe` — a per-user install (no admin rights
 required), to `%LOCALAPPDATA%\Programs\SlimMD`.
 
 Optional tasks in the installer: desktop shortcut, `.md` file association.
@@ -87,7 +92,7 @@ folder.
 ### Silent install
 
 ```
-SlimMD-1.0.3-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+SlimMD-1.1.0-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 ```
 
 ## Build from source
@@ -110,7 +115,7 @@ Useful flags: `-SkipIcon`, `-SkipTests`, `-SkipInstaller`.
 |---|---|
 | `node tests\render.test.js` | Markdown renderer — 58 unit tests |
 | `powershell -File tools\e2e.ps1` | UI end-to-end — 34 checks (browse/split toggle, shortcuts from both views, selection, export menu, About dialog, EN/ZH switch, settings persistence) |
-| `powershell -File tools\export-test.ps1` | Export flow (menu → Save dialog → PDF/HTML on disk) — 17 checks |
+| `powershell -File tools\export-test.ps1` | Export flow (menu → Save dialog → PDF/HTML on disk, incl. rendered Mermaid SVG) — 21 checks |
 | `powershell -File tools\tabs-test.ps1` | Multi-tab documents + unsaved-close prompt + tab ✕ close button — 15 checks |
 | `powershell -File tools\scroll-test.ps1` | Editor ↔ preview scroll synchronisation (both directions) — 4 checks |
 | `powershell -File tools\blocksync-test.ps1` | Block-based scroll sync: editor top line ↔ preview top section stay aligned — 7 checks |

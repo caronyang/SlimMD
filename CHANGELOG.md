@@ -2,6 +2,30 @@
 
 All notable changes to SlimMD.
 
+## 1.1.0 — 2026-12-08
+
+Mermaid diagrams are now rendered in the preview and in exports.
+
+### Diagrams
+- ` ```mermaid ` fenced blocks are rendered as real diagrams — sequence
+  diagrams, flowcharts, class/state diagrams, Gantt and pie charts and the
+  rest of the Mermaid syntax — both in the preview and in the exported PDF /
+  HTML. Documents from GitHub, VS Code or Obsidian that use Mermaid now look
+  the same here.
+- The Mermaid renderer is bundled with the application, so it works offline;
+  it is only loaded when a document actually contains a diagram, so ordinary
+  files are unaffected.
+- A diagram that cannot be parsed falls back to showing its original code
+  block instead of breaking the page, and diagrams follow the light/dark
+  theme (re-rendered when the system theme changes).
+- Exports wait for pending diagrams before capturing the page, so the SVG is
+  always included.
+
+### Verification
+- `tools\export-test.ps1` now also asserts that a Mermaid block is exported
+  as an SVG (21 checks). Its dropdown handling gained a wait-for-popup and a
+  window-activation step, which removed a long-standing flaky failure.
+
 ## 1.0.3 — 2026-11-18
 
 Faster startup and file opening, with a visible loading state.

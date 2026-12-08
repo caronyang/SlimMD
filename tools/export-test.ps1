@@ -16,6 +16,8 @@ using System.Runtime.InteropServices;
 public class EW {
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n);
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int cx, int cy, uint f);
+    public static readonly IntPtr TOPMOST = new IntPtr(-1);
     [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, uint d, int e);
     [DllImport("user32.dll")] public static extern int GetClassName(IntPtr h, StringBuilder s, int max);
     [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc cb, IntPtr l);
@@ -123,6 +125,18 @@ function Get-StatusText {
 Remove-Item "$env:LOCALAPPDATA\SlimMD\settings.json" -ErrorAction SilentlyContinue
 $testFile = Join-Path $root "testdata\e2e_test.md"
 Copy-Item (Join-Path $root "testdata\demo.md") $testFile -Force
+# Add a Mermaid diagram: it must be rendered to SVG in the exported HTML.
+$mermaid = @'
+
+## Diagram
+
+```mermaid
+flowchart LR
+    A[Start] --> B{Check}
+    B -->|ok| C[Done]
+```
+'@
+Add-Content -Path $testFile -Value $mermaid -Encoding UTF8
 # The Save dialog defaults to "<basename><ext>" in the document folder, so the
 # exports land next to the opened file.
 $pdfOut = Join-Path $root "testdata\e2e_test.pdf"
@@ -142,15 +156,22 @@ function Export-File([string]$menuItem, [string]$targetPath) {
     if ($btns.Count -lt 8) { Report "toolbar ready" $false "count=$($btns.Count)"; return }
 
     # open the Export dropdown (ExpandCollapse - no foreground stealing)
+    [void][EW]::SetWindowPos((Get-MainH), [EW]::TOPMOST, 0, 0, 0, 0, 0x1 -bor 0x40)
+    [void][EW]::SetForegroundWindow((Get-MainH))
+    Start-Sleep -Milliseconds 400
     $pat = $null
     if ($btns[4].TryGetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern, [ref]$pat)) {
         [void]$pat.Expand()
     } else {
         Click-Element $btns[4] $true | Out-Null
     }
-    Start-Sleep -Milliseconds 900
 
-    $item = Find-Anywhere $menuItem
+    # The dropdown is a separate popup window; wait until its items appear.
+    $item = $null
+    for ($t = 0; $t -lt 16 -and -not $item; $t++) {
+        Start-Sleep -Milliseconds 300
+        $item = Find-Anywhere $menuItem
+    }
     if (-not $item) { Report "menu item '$menuItem'" $false "not found"; return }
     Click-Element $item $false | Out-Null   # never activate a window here - it closes the menu
 
@@ -225,6 +246,11 @@ if (Test-Path $htmlOut) {
     $b0 = [System.IO.File]::ReadAllBytes($htmlOut)
     $hasBom = ($b0.Length -ge 3 -and $b0[0] -eq 239 -and $b0[1] -eq 187 -and $b0[2] -eq 191)
     Report "HTML has no BOM" (-not $hasBom)
+    # Mermaid: the fenced block must be rendered to an SVG, not left as code.
+    Report "Mermaid diagram becomes SVG" ($html -match '<svg') ""
+    Report "Mermaid diagram keeps its labels" ($html -match '>Start<') ""
+    Report "Mermaid code block is replaced" (-not ($html -match 'class="language-mermaid"')) ""
+    Report "Mermaid wrapper is present" ($html -match 'class="mermaid-diagram"') ""
 }
 
 # --- close ---

@@ -28,6 +28,9 @@ art/scroll_*.png
 art/shot1_*.png
 art/verify_*.png
 art/debug_*.png
+art/dbg_*.png
+testdata/mermaid_test.*
+testdata/流程圖/
 
 # OS junk
 Thumbs.db

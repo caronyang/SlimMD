@@ -168,6 +168,16 @@ body {
   margin-top: 0.4em;
 }
 
+/* Mermaid diagrams (rendered from ```mermaid code blocks) */
+.mermaid-diagram {
+  margin: 1.2em 0;
+  padding: 0.6em 0.4em;
+  text-align: center;
+  overflow-x: auto;
+}
+.mermaid-diagram svg { max-width: 100%; height: auto; }
+.mermaid-diagram:empty { display: none; }
+
 /* empty document hint */
 .markdown-body:empty::before {
   content: " ";

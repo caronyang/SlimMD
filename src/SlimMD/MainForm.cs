@@ -695,14 +695,18 @@ internal sealed class MainForm : Form
         await File.WriteAllTextAsync(path, html.ToString(), new UTF8Encoding(false));
     }
 
-    /// <summary>Renders the current editor content and awaits completion.</summary>
-    private Task RenderNowAsync()
+    /// <summary>Renders the current editor content and awaits completion,
+    /// including any asynchronous diagram (Mermaid) rendering.</summary>
+    private async Task RenderNowAsync()
     {
         var core = _preview.CoreWebView2 ?? throw new InvalidOperationException(L.T("msg.webviewMissing"));
         var markdown = JsonSerializer.Serialize(_editor.Text);
         var reset = _renderReset ? "true" : "false";
         _renderReset = false;
-        return core.ExecuteScriptAsync($"SLIMMD.apply({markdown},{reset});");
+        await core.ExecuteScriptAsync($"SLIMMD.apply({markdown},{reset});");
+        // Diagrams are rendered off the main script; wait for them so the
+        // captured HTML/PDF contains the finished SVGs.
+        await core.ExecuteScriptAsync("SLIMMD.whenIdle ? SLIMMD.whenIdle() : 0");
     }
 
     /// <summary>Rewrites https://doc/ preview URLs in exported HTML to paths relative to the export folder.</summary>
